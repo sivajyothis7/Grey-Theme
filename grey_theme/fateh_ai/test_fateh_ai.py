@@ -167,6 +167,8 @@ class TestProviders(FrappeTestCase):
 		with patch.object(providers.requests, "post", return_value=FakeResponse(lines=lines)) as post:
 			events = list(providers.stream_chat(settings, messages=[], system="s", tools=[]))
 		self.assertIn("x-api-key", post.call_args.kwargs["headers"])
+		# current Claude models reject any temperature with a 400
+		self.assertNotIn("temperature", json.loads(post.call_args.kwargs["data"]))
 		tool = next(e for e in events if e["type"] == "tool_use")
 		self.assertEqual(tool["input"], {"doctype": "Item", "text": "pipe"})
 		self.assertEqual(next(e for e in events if e["type"] == "usage")["output_tokens"], 9)

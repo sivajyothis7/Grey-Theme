@@ -463,12 +463,15 @@ def to_anthropic_messages(messages):
 
 
 def _anthropic_stream(settings, model, messages, system, tools, tool_choice, should_stop):
+	# No "temperature": current Claude models (Sonnet 5.5, Opus 5.5, Fable) answer a
+	# non-default sampling value with 400 "`temperature` is deprecated for this model",
+	# and from API version 2026-10-21 every model does. The setting applies to the
+	# OpenAI-compatible providers only.
 	payload = {
 		"model": model,
 		"max_tokens": settings.max_output_tokens,
 		"messages": to_anthropic_messages(messages),
 		"stream": True,
-		"temperature": settings.temperature,
 	}
 	if system:
 		# cache the (large, stable) system prompt between the steps of one question
